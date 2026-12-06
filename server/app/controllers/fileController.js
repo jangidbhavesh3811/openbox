@@ -1,16 +1,8 @@
 const path = require('path');
 const File = require('../models/fileModel');
-const { parseId, cleanFileName, validateFileName } = require('../validators/fileValidator');
+const { parseId, readOptionalId, cleanFileName, validateFileName } = require('../validators/fileValidator');
 
 const getExtension = (name) => path.extname(name).slice(1).toLowerCase().slice(0, 20) || null;
-
-// Reads an optional folderId. Missing, "" or "null" mean the root level.
-// Returns { ok: true, value } or { ok: false }.
-const readFolderId = (raw) => {
-  if (raw === undefined || raw === null || raw === '' || raw === 'null') return { ok: true, value: null };
-  const id = parseId(raw);
-  return id ? { ok: true, value: id } : { ok: false };
-};
 
 // POST /api/files/upload   (form-data: file, optional folderId)
 const uploadFile = async (req, res, next) => {
@@ -23,7 +15,7 @@ const uploadFile = async (req, res, next) => {
     const fileName = cleanFileName(Buffer.from(req.file.originalname, 'latin1').toString('utf8'));
     if (!fileName) return res.status(400).json({ message: 'Invalid file name' });
 
-    const folder = readFolderId(req.body.folderId);
+    const folder = readOptionalId(req.body.folderId);
     if (!folder.ok) return res.status(400).json({ message: 'Invalid folderId' });
     if (folder.value && !(await File.folderBelongsToUser(folder.value, req.user.user_id))) {
       return res.status(404).json({ message: 'Folder not found' });
@@ -49,7 +41,7 @@ const uploadFile = async (req, res, next) => {
 // GET /api/files?folderId=   (no folderId = files at the root level)
 const listFiles = async (req, res, next) => {
   try {
-    const folder = readFolderId(req.query.folderId);
+    const folder = readOptionalId(req.query.folderId);
     if (!folder.ok) return res.status(400).json({ message: 'Invalid folderId' });
     const files = await File.listFiles(req.user.user_id, folder.value);
     res.json({ files });
@@ -108,6 +100,29 @@ const renameFile = async (req, res, next) => {
   }
 };
 
+// PATCH /api/files/:id/move   body: { "folderId": 3 }   (folderId null = move to the root level)
+const moveFile = async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Invalid file id' });
+
+    const body = req.body || {};
+    if (!('folderId' in body)) return res.status(400).json({ message: 'folderId is required (use null for the root level)' });
+    const folder = readOptionalId(body.folderId);
+    if (!folder.ok) return res.status(400).json({ message: 'Invalid folderId' });
+
+    if (folder.value && !(await File.folderBelongsToUser(folder.value, req.user.user_id))) {
+      return res.status(404).json({ message: 'Folder not found' });
+    }
+    const done = await File.moveFile(id, req.user.user_id, folder.value);
+    if (!done) return res.status(404).json({ message: 'File not found' });
+
+    res.json({ file: await File.findFile(id, req.user.user_id) });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // DELETE /api/files/:id
 const deleteFile = async (req, res, next) => {
   try {
@@ -121,4 +136,4 @@ const deleteFile = async (req, res, next) => {
   }
 };
 
-module.exports = { uploadFile, listFiles, getFile, downloadFile, renameFile, deleteFile };
+module.exports = { uploadFile, listFiles, getFile, downloadFile, renameFile, moveFile, deleteFile };

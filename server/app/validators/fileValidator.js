@@ -4,6 +4,14 @@ const parseId = (value) => {
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
+// Reads an optional id. Missing, "" or "null" mean the root level (value: null).
+// Returns { ok: true, value } or { ok: false } when the input is not a valid id.
+const readOptionalId = (raw) => {
+  if (raw === undefined || raw === null || raw === '' || raw === 'null') return { ok: true, value: null };
+  const id = parseId(raw);
+  return id ? { ok: true, value: id } : { ok: false };
+};
+
 // Cleans the name of an uploaded file: removes any folder path, hidden control characters and extra spaces
 const cleanFileName = (name) => {
   const justName = String(name || '').split(/[\\/]/).pop();
@@ -21,4 +29,4 @@ const validateFileName = (name) => {
   return null;
 };
 
-module.exports = { parseId, cleanFileName, validateFileName };
+module.exports = { parseId, readOptionalId, cleanFileName, validateFileName };

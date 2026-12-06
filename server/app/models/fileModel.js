@@ -96,10 +96,19 @@ const renameFile = async (fileId, userId, newName, extension) => {
   }
 };
 
+// folderId = null moves the file to the root level
+const moveFile = async (fileId, userId, folderId) => {
+  const { rowCount } = await pool.query(
+    'UPDATE files SET folder_id = $3, updated_at = NOW() WHERE file_id = $1 AND user_id = $2',
+    [fileId, userId, folderId]
+  );
+  return rowCount > 0;
+};
+
 // file_metadata (and later file_share) rows are removed automatically (ON DELETE CASCADE)
 const deleteFile = async (fileId, userId) => {
   const { rowCount } = await pool.query('DELETE FROM files WHERE file_id = $1 AND user_id = $2', [fileId, userId]);
   return rowCount > 0;
 };
 
-module.exports = { folderBelongsToUser, createFile, listFiles, findFile, getFileContent, renameFile, deleteFile };
+module.exports = { folderBelongsToUser, createFile, listFiles, findFile, getFileContent, renameFile, moveFile, deleteFile };

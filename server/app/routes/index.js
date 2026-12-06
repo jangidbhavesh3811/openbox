@@ -15,7 +15,7 @@ router.get('/health', async (req, res, next) => {
 
 router.use('/auth', require('./authRoutes'));
 router.use('/files', require('./fileRoutes'));
-// Iteration 4: router.use('/folders', require('./folderRoutes'));
+router.use('/folders', require('./folderRoutes'));
 // Iteration 5: router.use('/shares', require('./shareRoutes'));
 
 module.exports = router;
