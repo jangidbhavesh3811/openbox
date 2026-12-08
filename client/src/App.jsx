@@ -4,6 +4,7 @@ import GuestRoute from './components/GuestRoute.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import SharedWithMe from './pages/SharedWithMe.jsx';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/folder/:folderId" element={<Dashboard />} />
+        <Route path="/shared" element={<SharedWithMe />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,6 +6,7 @@ import Breadcrumb from '../components/Breadcrumb.jsx';
 import PromptModal from '../components/PromptModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import MoveModal from '../components/MoveModal.jsx';
+import ShareModal from '../components/ShareModal.jsx';
 import { FolderIcon, FileIcon } from '../components/icons.jsx';
 import { formatSize, formatDate } from '../utils/format.js';
 
@@ -231,6 +232,7 @@ export default function Dashboard() {
                       <td className="hidden px-4 py-2 text-slate-500 md:table-cell">{formatDate(f.updated_at)}</td>
                       <td className="whitespace-nowrap px-4 py-2 text-right">
                         <button className={actionClass} aria-label={`Download ${f.file_name}`} onClick={() => downloadFile(f)}>Download</button>
+                        <button className={actionClass} aria-label={`Share ${f.file_name}`} onClick={() => setDialog({ type: 'share', kind: 'file', item })}>Share</button>
                         <button className={actionClass} aria-label={`Rename ${f.file_name}`} onClick={() => setDialog({ type: 'rename', kind: 'file', item })}>Rename</button>
                         <button className={actionClass} aria-label={`Move ${f.file_name}`} onClick={() => setDialog({ type: 'move', kind: 'file', item })}>Move</button>
                         <button className={actionClass} aria-label={`Delete ${f.file_name}`} onClick={() => setDialog({ type: 'delete', kind: 'file', item })}>Delete</button>
@@ -270,6 +272,7 @@ export default function Dashboard() {
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog?.type === 'share' && <ShareModal file={dialog.item} onClose={() => setDialog(null)} />}
       {dialog?.type === 'move' && (
         <MoveModal
           kind={dialog.kind}
