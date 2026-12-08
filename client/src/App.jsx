@@ -17,6 +17,7 @@ export default function App() {
       {/* Only for logged-in people */}
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/folder/:folderId" element={<Dashboard />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

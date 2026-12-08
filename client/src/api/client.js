@@ -20,6 +20,20 @@ export class ApiError extends Error {
   }
 }
 
+const NETWORK_MESSAGE = 'Cannot reach the server. Is the backend running?';
+
+// Builds a friendly error from a failed response
+async function errorFrom(res, token) {
+  const data = await res.json().catch(() => ({}));
+  // An expired or invalid token: tell the app to log the user out
+  if (res.status === 401 && token) window.dispatchEvent(new Event('openbox:unauthorized'));
+  // 500+ with no message from our API usually means the backend is stopped (the dev proxy answers instead)
+  const fallback = res.status >= 500
+    ? 'The server is not responding. Check that the backend is running (npm run dev in openbox/server).'
+    : `Something went wrong (error ${res.status})`;
+  return new ApiError(data.message || fallback, res.status);
+}
+
 async function request(path, { method = 'GET', body } = {}) {
   const token = getToken();
   const isForm = body instanceof FormData; // file uploads use FormData
@@ -35,16 +49,33 @@ async function request(path, { method = 'GET', body } = {}) {
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Is the backend running?', 0);
+    throw new ApiError(NETWORK_MESSAGE, 0);
   }
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    // An expired or invalid token: tell the app to log the user out
-    if (res.status === 401 && token) window.dispatchEvent(new Event('openbox:unauthorized'));
-    throw new ApiError(data.message || 'Something went wrong', res.status);
+  if (!res.ok) throw await errorFrom(res, token);
+  return res.json().catch(() => ({}));
+}
+
+// Downloads a file. A plain link cannot send the login token, so we fetch the file
+// with the token, then save the result under the right name.
+async function download(path, fileName) {
+  const token = getToken();
+  let res;
+  try {
+    res = await fetch(BASE + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError(NETWORK_MESSAGE, 0);
   }
-  return data;
+  if (!res.ok) throw await errorFrom(res, token);
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const api = {
@@ -52,4 +83,5 @@ export const api = {
   post: (path, body) => request(path, { method: 'POST', body }),
   patch: (path, body) => request(path, { method: 'PATCH', body }),
   delete: (path) => request(path, { method: 'DELETE' }),
+  download,
 };
