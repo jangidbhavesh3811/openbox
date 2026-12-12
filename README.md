@@ -1,6 +1,12 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="OpenBox: a web-based cloud storage platform" width="100%">
+</p>
+
 # OpenBox
 
 OpenBox is a web-based cloud storage platform, a simplified version of Google Drive or Dropbox. Users can register, upload files, organise them in nested folders, preview and download them, and share them with other users with different permission levels.
+
+This is an academic mini project (SYBSc Computer Science).
 
 ## Features
 
@@ -157,4 +163,5 @@ All routes start with `/api`. Everything except register, login and health needs
 - The upload shows "Uploading..." without a percentage bar.
 
 ## Team
+
 - Babulal Hiralal Jangid
