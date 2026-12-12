@@ -4,7 +4,9 @@ import Header from '../components/Header.jsx';
 import Notice from '../components/Notice.jsx';
 import PromptModal from '../components/PromptModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import PreviewModal from '../components/PreviewModal.jsx';
 import { FileIcon } from '../components/icons.jsx';
+import { previewInfo } from '../utils/preview.js';
 import { formatSize, formatDate } from '../utils/format.js';
 import { permissionLabel, canDownload, canEdit } from '../utils/permissions.js';
 
@@ -105,6 +107,9 @@ export default function SharedWithMe() {
                     <td className="hidden px-4 py-2 text-slate-500 md:table-cell">{formatSize(f.file_size)}</td>
                     <td className="hidden px-4 py-2 text-slate-500 md:table-cell">{formatDate(f.shared_at)}</td>
                     <td className="whitespace-nowrap px-4 py-2 text-right">
+                      {previewInfo(f.file_name, f.mime_type) && (
+                        <button className={actionClass} aria-label={`Preview ${f.file_name}`} onClick={() => setDialog({ type: 'preview', file: f })}>Preview</button>
+                      )}
                       {canDownload(f.permission) && (
                         <button className={actionClass} aria-label={`Download ${f.file_name}`} onClick={() => download(f)}>Download</button>
                       )}
@@ -121,6 +126,19 @@ export default function SharedWithMe() {
         )}
       </main>
 
+      {dialog?.type === 'preview' && (
+        <PreviewModal
+          name={dialog.file.file_name}
+          mimeType={dialog.file.mime_type}
+          path={`/shares/received/${dialog.file.file_id}/preview`}
+          onDownload={
+            canDownload(dialog.file.permission)
+              ? () => api.download(`/shares/received/${dialog.file.file_id}/download`, dialog.file.file_name)
+              : undefined
+          }
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.type === 'rename' && (
         <PromptModal
           title="Rename file"

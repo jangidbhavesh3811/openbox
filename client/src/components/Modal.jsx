@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 
 // A pop-up box. Closes with the Escape key or by clicking the dark background.
-export default function Modal({ title, onClose, children }) {
+const SIZES = { md: 'max-w-md', xl: 'max-w-4xl' };
+
+export default function Modal({ title, onClose, size = 'md', children }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -13,7 +15,7 @@ export default function Modal({ title, onClose, children }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${SIZES[size]} rounded-xl bg-white p-5 shadow-xl`}>
         <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>

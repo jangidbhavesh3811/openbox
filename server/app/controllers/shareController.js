@@ -125,6 +125,25 @@ const downloadReceivedFile = async (req, res, next) => {
   }
 };
 
+// GET /api/shares/received/:fileId/preview   (any permission: even "view" may look at the file)
+const previewReceivedFile = async (req, res, next) => {
+  try {
+    const fileId = parseId(req.params.fileId);
+    if (!fileId) return res.status(400).json({ message: 'Invalid file id' });
+
+    const row = await Share.getReceivedContent(fileId, req.user.user_id);
+    if (!row) return res.status(404).json({ message: 'File not found' });
+
+    res.setHeader('Content-Type', row.mime_type);
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    res.send(row.file_data);
+  } catch (err) {
+    next(err);
+  }
+};
+
 // PATCH /api/shares/received/:fileId   body: { "fileName": "new-name.txt" }   (needs "edit")
 const renameReceivedFile = async (req, res, next) => {
   try {
@@ -151,5 +170,5 @@ const renameReceivedFile = async (req, res, next) => {
 
 module.exports = {
   shareFile, listSent, listReceived, changePermission, removeShare,
-  getReceivedFile, downloadReceivedFile, renameReceivedFile,
+  getReceivedFile, downloadReceivedFile, previewReceivedFile, renameReceivedFile,
 };

@@ -7,6 +7,8 @@ import PromptModal from '../components/PromptModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import MoveModal from '../components/MoveModal.jsx';
 import ShareModal from '../components/ShareModal.jsx';
+import PreviewModal from '../components/PreviewModal.jsx';
+import { previewInfo } from '../utils/preview.js';
 import { FolderIcon, FileIcon } from '../components/icons.jsx';
 import { formatSize, formatDate } from '../utils/format.js';
 
@@ -231,6 +233,9 @@ export default function Dashboard() {
                       <td className="hidden px-4 py-2 text-slate-500 sm:table-cell">{formatSize(f.file_size)}</td>
                       <td className="hidden px-4 py-2 text-slate-500 md:table-cell">{formatDate(f.updated_at)}</td>
                       <td className="whitespace-nowrap px-4 py-2 text-right">
+                        {previewInfo(f.file_name, f.mime_type) && (
+                          <button className={actionClass} aria-label={`Preview ${f.file_name}`} onClick={() => setDialog({ type: 'preview', file: f })}>Preview</button>
+                        )}
                         <button className={actionClass} aria-label={`Download ${f.file_name}`} onClick={() => downloadFile(f)}>Download</button>
                         <button className={actionClass} aria-label={`Share ${f.file_name}`} onClick={() => setDialog({ type: 'share', kind: 'file', item })}>Share</button>
                         <button className={actionClass} aria-label={`Rename ${f.file_name}`} onClick={() => setDialog({ type: 'rename', kind: 'file', item })}>Rename</button>
@@ -269,6 +274,15 @@ export default function Dashboard() {
           }
           confirmLabel="Delete"
           onConfirm={() => deleteItem(dialog.kind, dialog.item)}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.type === 'preview' && (
+        <PreviewModal
+          name={dialog.file.file_name}
+          mimeType={dialog.file.mime_type}
+          path={`/files/${dialog.file.file_id}/preview`}
+          onDownload={() => api.download(`/files/${dialog.file.file_id}/download`, dialog.file.file_name)}
           onClose={() => setDialog(null)}
         />
       )}

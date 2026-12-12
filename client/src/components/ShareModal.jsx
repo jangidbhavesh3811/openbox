@@ -76,7 +76,7 @@ export default function ShareModal({ file, onClose }) {
           <select id={permId} value={permission} onChange={(e) => setPermission(e.target.value)} className={`${selectClass} w-full`}>
             {PERMISSIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </select>
-          <p className="mt-1 text-xs text-slate-500">View: see the file in their list. Download: also download it. Edit: also rename it.</p>
+          <p className="mt-1 text-xs text-slate-500">View: see and preview it. Download: also download it. Edit: also rename it.</p>
         </div>
         <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>Share</button>
       </form>

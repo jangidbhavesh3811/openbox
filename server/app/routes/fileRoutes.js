@@ -2,7 +2,7 @@ const express = require('express');
 const { upload } = require('../config/upload');
 const { protect } = require('../middleware/authMiddleware');
 const {
-  uploadFile, listFiles, getFile, downloadFile, renameFile, moveFile, deleteFile,
+  uploadFile, listFiles, getFile, downloadFile, previewFile, renameFile, moveFile, deleteFile,
 } = require('../controllers/fileController');
 
 const router = express.Router();
@@ -13,6 +13,7 @@ router.post('/upload', upload.single('file'), uploadFile);
 router.get('/', listFiles);
 router.get('/:id', getFile);
 router.get('/:id/download', downloadFile);
+router.get('/:id/preview', previewFile);
 router.patch('/:id', renameFile);
 router.patch('/:id/move', moveFile);
 router.delete('/:id', deleteFile);

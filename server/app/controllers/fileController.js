@@ -81,6 +81,25 @@ const downloadFile = async (req, res, next) => {
   }
 };
 
+// GET /api/files/:id/preview   (same bytes as download, but meant to be shown inside the app)
+const previewFile = async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) return res.status(400).json({ message: 'Invalid file id' });
+
+    const row = await File.getFileContent(id, req.user.user_id);
+    if (!row) return res.status(404).json({ message: 'File not found' });
+
+    res.setHeader('Content-Type', row.mime_type);
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox"); // never let the file run code
+    res.send(row.file_data);
+  } catch (err) {
+    next(err);
+  }
+};
+
 // PATCH /api/files/:id   body: { "fileName": "new-name.pdf" }
 const renameFile = async (req, res, next) => {
   try {
@@ -136,4 +155,4 @@ const deleteFile = async (req, res, next) => {
   }
 };
 
-module.exports = { uploadFile, listFiles, getFile, downloadFile, renameFile, moveFile, deleteFile };
+module.exports = { uploadFile, listFiles, getFile, downloadFile, previewFile, renameFile, moveFile, deleteFile };

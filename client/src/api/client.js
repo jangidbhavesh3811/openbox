@@ -56,9 +56,8 @@ async function request(path, { method = 'GET', body } = {}) {
   return res.json().catch(() => ({}));
 }
 
-// Downloads a file. A plain link cannot send the login token, so we fetch the file
-// with the token, then save the result under the right name.
-async function download(path, fileName) {
+// Fetches the raw bytes of a file with the login token (a plain <img> or link cannot send the token)
+async function fetchBlob(path) {
   const token = getToken();
   let res;
   try {
@@ -67,8 +66,12 @@ async function download(path, fileName) {
     throw new ApiError(NETWORK_MESSAGE, 0);
   }
   if (!res.ok) throw await errorFrom(res, token);
+  return res.blob();
+}
 
-  const url = URL.createObjectURL(await res.blob());
+// Downloads a file: fetch it with the token, then save the result under the right name
+async function download(path, fileName) {
+  const url = URL.createObjectURL(await fetchBlob(path));
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
@@ -83,5 +86,6 @@ export const api = {
   post: (path, body) => request(path, { method: 'POST', body }),
   patch: (path, body) => request(path, { method: 'PATCH', body }),
   delete: (path) => request(path, { method: 'DELETE' }),
+  fetchBlob,
   download,
 };
