@@ -6,6 +6,7 @@
 
 OpenBox is a web-based cloud storage platform, a simplified version of Google Drive or Dropbox. Users can register, upload files, organise them in nested folders, preview and download them, and share them with other users with different permission levels.
 
+
 ## Features
 
 - **Accounts:** register and log in with email and password. Passwords are stored hashed (bcrypt) and sessions use JWT tokens.
@@ -186,3 +187,4 @@ Do not set `PORT` (the host provides it). Free web services sleep after about 15
 
 - Babulal Hiralal Jangid
 
+- Babulal Hiralal Jangid
