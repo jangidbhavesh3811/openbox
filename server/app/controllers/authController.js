@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/userModel');
 const { signToken } = require('../utils/token');
-const { validateRegister, validateLogin } = require('../validators/authValidator');
+const { validateRegister, validateLogin, validatePasswordChange } = require('../validators/authValidator');
 
 // POST /api/auth/register
 const register = async (req, res, next) => {
@@ -20,7 +20,7 @@ const register = async (req, res, next) => {
     const passwordHash = await bcrypt.hash(req.body.password, 10);
     const user = await User.create({ name, email, passwordHash });
 
-    res.status(201).json({ user, token: signToken(user) });
+    res.status(201).json({ user, token: signToken(user, passwordHash) });
   } catch (err) {
     // 23505 = PostgreSQL "unique violation" (two people registered the same email at the same moment)
     if (err.code === '23505') {
@@ -46,7 +46,7 @@ const login = async (req, res, next) => {
     }
 
     const { password_hash, ...user } = found; // remove the hash before replying
-    res.json({ user, token: signToken(user) });
+    res.json({ user, token: signToken(user, password_hash) });
   } catch (err) {
     next(err);
   }
@@ -57,4 +57,30 @@ const me = (req, res) => {
   res.json({ user: req.user });
 };
 
-module.exports = { register, login, me };
+// PATCH /api/auth/password   body: { "currentPassword": "...", "newPassword": "..." }
+// Every token made before the change stops working (other devices are logged out).
+// The reply contains a fresh token so the person changing the password stays logged in here.
+// A wrong current password answers 400 (not 401), because 401 would log the person out in the app.
+const changePassword = async (req, res, next) => {
+  try {
+    const error = validatePasswordChange(req.body);
+    if (error) return res.status(400).json({ message: error });
+    const { currentPassword, newPassword } = req.body;
+
+    const found = await User.findAuthById(req.user.user_id);
+    if (!(await bcrypt.compare(currentPassword, found.password_hash))) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ message: 'New password must be different from the current one' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await User.updatePassword(req.user.user_id, passwordHash);
+    res.json({ message: 'Password changed', token: signToken(req.user, passwordHash) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { register, login, me, changePassword };

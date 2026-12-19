@@ -17,10 +17,26 @@ const folderBelongsToUser = async (folderId, userId) => {
 };
 
 // Saves the file and its metadata together. If one insert fails, both are cancelled (transaction).
-const createFile = async ({ userId, folderId, fileName, fileData, mimeType, fileSize, extension }) => {
+const createFile = async ({ userId, folderId, fileName, fileData, mimeType, fileSize, extension, quotaBytes }) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+
+    // Lock this user's row so two uploads at the same moment cannot both squeeze under the limit
+    await client.query('SELECT 1 FROM users WHERE user_id = $1 FOR UPDATE', [userId]);
+    const { rows: usage } = await client.query(
+      `SELECT COALESCE(SUM(m.file_size), 0)::bigint AS used
+       FROM files f JOIN file_metadata m ON m.file_id = f.file_id
+       WHERE f.user_id = $1`,
+      [userId]
+    );
+    if (usage[0].used + fileSize > quotaBytes) {
+      const err = new Error('Not enough storage space');
+      err.code = 'QUOTA_EXCEEDED';
+      err.used = usage[0].used;
+      throw err; // the catch below cancels (ROLLBACK) the transaction
+    }
+
     const { rows } = await client.query(
       `INSERT INTO files (user_id, folder_id, file_name, file_data)
        VALUES ($1, $2, $3, $4) RETURNING file_id`,
@@ -40,6 +56,17 @@ const createFile = async ({ userId, folderId, fileName, fileData, mimeType, file
   } finally {
     client.release();
   }
+};
+
+// How much the user stores in total (only files they own count; files shared WITH them do not)
+const getUsage = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT COALESCE(SUM(m.file_size), 0)::bigint AS used, COUNT(f.file_id)::bigint AS file_count
+     FROM files f JOIN file_metadata m ON m.file_id = f.file_id
+     WHERE f.user_id = $1`,
+    [userId]
+  );
+  return { used: rows[0].used, fileCount: rows[0].file_count };
 };
 
 // folderId = null means the root level
@@ -111,4 +138,4 @@ const deleteFile = async (fileId, userId) => {
   return rowCount > 0;
 };
 
-module.exports = { folderBelongsToUser, createFile, listFiles, findFile, getFileContent, renameFile, moveFile, deleteFile };
+module.exports = { folderBelongsToUser, createFile, getUsage, listFiles, findFile, getFileContent, renameFile, moveFile, deleteFile };

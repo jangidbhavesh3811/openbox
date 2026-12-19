@@ -6,8 +6,6 @@
 
 OpenBox is a web-based cloud storage platform, a simplified version of Google Drive or Dropbox. Users can register, upload files, organise them in nested folders, preview and download them, and share them with other users with different permission levels.
 
-This is an academic mini project (SYBSc Computer Science).
-
 ## Features
 
 - **Accounts:** register and log in with email and password. Passwords are stored hashed (bcrypt) and sessions use JWT tokens.
@@ -19,6 +17,9 @@ This is an academic mini project (SYBSc Computer Science).
   - *Can download*: also download it.
   - *Can edit*: also rename it.
 - **Shared with me:** a page listing everything shared with you, showing only the actions your permission allows.
+- **Sidebar and settings:** a side menu with My files, Shared with me and Settings, and a storage bar that shows how much space you use.
+- **Storage limit:** each user has a storage limit (100 MB by default). Uploads that would go over it are refused with a clear message.
+- **Change password:** from the Settings page. Changing it logs out every other device.
 - Every user only ever sees their own files and the files shared with them.
 
 ## Tech stack
@@ -84,6 +85,7 @@ Create a file named `.env` in the `server` folder (copy `.env.example`) and fill
 | `JWT_EXPIRES_IN` | How long a login lasts, for example `1d` |
 | `CLIENT_URL` | Address of the frontend, for example `http://localhost:5173` |
 | `MAX_FILE_SIZE_MB` | Upload limit per file, for example `10` |
+| `STORAGE_QUOTA_MB` | How much each user may store in total, for example `100` |
 
 Create the tables (this deletes and recreates them, so only run it on a new database):
 
@@ -123,6 +125,8 @@ All routes start with `/api`. Everything except register, login and health needs
 | Auth | `POST /auth/register` | Create an account |
 | | `POST /auth/login` | Log in |
 | | `GET /auth/me` | The logged-in user |
+| | `PATCH /auth/password` | Change the password (`currentPassword`, `newPassword`) |
+| Storage | `GET /storage` | Space used, the user's limit and the number of files |
 | Files | `POST /files/upload` | Upload a file (form field `file`, optional `folderId`) |
 | | `GET /files?folderId=` | List files in a folder (none = top level) |
 | | `GET /files/:id` | File details |
@@ -147,21 +151,38 @@ All routes start with `/api`. Everything except register, login and health needs
 | | `GET /shares/received/:fileId/download` | Download (needs download or edit) |
 | | `PATCH /shares/received/:fileId` | Rename (needs edit) |
 
+## Deployment
+
+OpenBox can run as a single web service: in production the Express server also delivers the built React app, so there is one web address and no cross-site settings. The database stays on NeonDB.
+
+Example on [Render](https://render.com) (free web service):
+
+| Setting | Value |
+|---|---|
+| Repository | this repository, branch `main`, root directory empty |
+| Build command | `cd client && npm install --include=dev && npm run build && cd ../server && npm install` |
+| Start command | `cd server && npm start` |
+| Environment variables | `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET` (a new long random value), `JWT_EXPIRES_IN=1d`, `MAX_FILE_SIZE_MB=10`, optionally `STORAGE_QUOTA_MB` (default 100) |
+
+Do not set `PORT` (the host provides it). Free web services sleep after about 15 minutes without visitors, so the first request after a break can take around a minute.
+
 ## Security notes
 
 - Passwords are hashed with bcrypt and never returned by the API.
 - Every database query is limited to the logged-in user, so one user cannot read or change another user's files. Requests for someone else's file get "not found".
 - Login errors use the same message for a wrong email and a wrong password.
+- Login tokens are tied to the current password, so changing the password logs out all other devices.
 - Previewed files are never run as code: HTML is shown as plain text, SVG images are shown through an image tag, and the server sends headers that stop browsers from executing them.
 - The login token is kept in the browser's localStorage. That is simple and fine for a mini project; a production system would normally use secure cookies.
 
 ## Known limitations
 
-- File size is limited to 10 MB per file, because the files are stored in the database.
+- File size is limited to 10 MB per file, and each user to 100 MB in total (both can be changed in `.env`), because the files are stored in the database.
 - Word, PowerPoint and Excel files cannot be previewed in the browser, but they can be downloaded.
-- There is no password reset, email verification or storage quota yet.
+- There is no "forgot password" reset or email verification yet.
 - The upload shows "Uploading..." without a percentage bar.
 
-## Team
+## Developer
 
 - Babulal Hiralal Jangid
+

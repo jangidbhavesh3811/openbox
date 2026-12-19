@@ -24,4 +24,13 @@ const validateLogin = (body = {}) => {
   return null;
 };
 
-module.exports = { validateRegister, validateLogin };
+const validatePasswordChange = (body = {}) => {
+  const { currentPassword, newPassword } = body;
+  if (typeof currentPassword !== 'string' || !currentPassword) return 'Current password is required';
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 72) {
+    return 'New password must be between 8 and 72 characters';
+  }
+  return null;
+};
+
+module.exports = { validateRegister, validateLogin, validatePasswordChange };

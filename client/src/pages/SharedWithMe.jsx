@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
-import Header from '../components/Header.jsx';
+import AppLayout from '../components/AppLayout.jsx';
 import Notice from '../components/Notice.jsx';
 import PromptModal from '../components/PromptModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
@@ -60,8 +60,7 @@ export default function SharedWithMe() {
   const { status, files, error } = view;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Header />
+    <AppLayout>
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <h1 className="mb-4 text-xl font-bold text-slate-900">Shared with me</h1>
         <Notice notice={notice} onDismiss={() => setNotice(null)} />
@@ -158,6 +157,6 @@ export default function SharedWithMe() {
           onClose={() => setDialog(null)}
         />
       )}
-    </div>
+    </AppLayout>
   );
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
-import Header from '../components/Header.jsx';
+import AppLayout from '../components/AppLayout.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import PromptModal from '../components/PromptModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
@@ -11,6 +11,7 @@ import PreviewModal from '../components/PreviewModal.jsx';
 import { previewInfo } from '../utils/preview.js';
 import { FolderIcon, FileIcon } from '../components/icons.jsx';
 import { formatSize, formatDate } from '../utils/format.js';
+import { notifyStorageChanged } from '../hooks/useStorage.js';
 
 const MAX_UPLOAD_MB = 10; // same limit as the backend (MAX_FILE_SIZE_MB)
 
@@ -84,6 +85,7 @@ export default function Dashboard() {
     await api.delete(kind === 'folder' ? `/folders/${item.id}` : `/files/${item.id}`);
     setDialog(null);
     await refresh();
+    notifyStorageChanged();
   };
 
   const moveItem = async (kind, item, destinationId) => {
@@ -127,7 +129,10 @@ export default function Dashboard() {
       }
     }
     setUploading(false);
-    if (done > 0) await refresh();
+    if (done > 0) {
+      await refresh();
+      notifyStorageChanged();
+    }
     if (problems.length > 0) setNotice({ type: 'error', text: problems.join(' • ') });
     else setNotice({ type: 'success', text: `Uploaded ${done} file${done === 1 ? '' : 's'}` });
   };
@@ -137,8 +142,7 @@ export default function Dashboard() {
   const isEmpty = folders.length === 0 && files.length === 0;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Header />
+    <AppLayout>
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <Breadcrumb path={path} />
@@ -296,6 +300,6 @@ export default function Dashboard() {
           onClose={() => setDialog(null)}
         />
       )}
-    </div>
+    </AppLayout>
   );
 }

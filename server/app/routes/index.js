@@ -17,5 +17,6 @@ router.use('/auth', require('./authRoutes'));
 router.use('/files', require('./fileRoutes'));
 router.use('/folders', require('./folderRoutes'));
 router.use('/shares', require('./shareRoutes'));
+router.use('/storage', require('./storageRoutes'));
 
 module.exports = router;

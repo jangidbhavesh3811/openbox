@@ -1,5 +1,7 @@
 const path = require('path');
 const File = require('../models/fileModel');
+const { QUOTA_BYTES } = require('../config/storage');
+const { formatSize } = require('../utils/format');
 const { parseId, readOptionalId, cleanFileName, validateFileName } = require('../validators/fileValidator');
 
 const getExtension = (name) => path.extname(name).slice(1).toLowerCase().slice(0, 20) || null;
@@ -29,11 +31,18 @@ const uploadFile = async (req, res, next) => {
       mimeType: req.file.mimetype || 'application/octet-stream',
       fileSize: req.file.size,
       extension: getExtension(fileName),
+      quotaBytes: QUOTA_BYTES,
     });
 
     const file = await File.findFile(fileId, req.user.user_id);
     res.status(201).json({ file });
   } catch (err) {
+    if (err.code === 'QUOTA_EXCEEDED') {
+      const left = Math.max(QUOTA_BYTES - err.used, 0);
+      return res.status(413).json({
+        message: `Not enough storage space: ${formatSize(left)} free, this file needs ${formatSize(req.file.size)}.`,
+      });
+    }
     next(err);
   }
 };
