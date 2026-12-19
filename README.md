@@ -186,5 +186,3 @@ Do not set `PORT` (the host provides it). Free web services sleep after about 15
 ## Developer
 
 - Babulal Hiralal Jangid
-
-- Babulal Hiralal Jangid
