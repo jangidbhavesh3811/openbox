@@ -19,7 +19,7 @@ OpenBox is a web-based cloud storage platform, a simplified version of Google Dr
   - *Can edit*: also rename it.
 - **Shared with me:** a page listing everything shared with you, showing only the actions your permission allows.
 - **Sidebar and settings:** a side menu with My files, Shared with me and Settings, and a storage bar that shows how much space you use.
-- **Storage limit:** each user has a storage limit (100 MB by default). Uploads that would go over it are refused with a clear message.
+- **Storage limit:** each user has a storage limit (1 GB by default). Uploads that would go over it are refused with a clear message.
 - **Change password:** from the Settings page. Changing it logs out every other device.
 - Every user only ever sees their own files and the files shared with them.
 
@@ -86,7 +86,7 @@ Create a file named `.env` in the `server` folder (copy `.env.example`) and fill
 | `JWT_EXPIRES_IN` | How long a login lasts, for example `1d` |
 | `CLIENT_URL` | Address of the frontend, for example `http://localhost:5173` |
 | `MAX_FILE_SIZE_MB` | Upload limit per file, for example `10` |
-| `STORAGE_QUOTA_MB` | How much each user may store in total, for example `100` |
+| `STORAGE_QUOTA_MB` | How much each user may store in total, for example `1024` |
 
 Create the tables (this deletes and recreates them, so only run it on a new database):
 
@@ -163,7 +163,7 @@ Example on [Render](https://render.com) (free web service):
 | Repository | this repository, branch `main`, root directory empty |
 | Build command | `cd client && npm install --include=dev && npm run build && cd ../server && npm install` |
 | Start command | `cd server && npm start` |
-| Environment variables | `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET` (a new long random value), `JWT_EXPIRES_IN=1d`, `MAX_FILE_SIZE_MB=10`, optionally `STORAGE_QUOTA_MB` (default 100) |
+| Environment variables | `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET` (a new long random value), `JWT_EXPIRES_IN=1d`, `MAX_FILE_SIZE_MB=10`, optionally `STORAGE_QUOTA_MB` (default 1024) |
 
 Do not set `PORT` (the host provides it). Free web services sleep after about 15 minutes without visitors, so the first request after a break can take around a minute.
 
@@ -178,7 +178,7 @@ Do not set `PORT` (the host provides it). Free web services sleep after about 15
 
 ## Known limitations
 
-- File size is limited to 10 MB per file, and each user to 100 MB in total (both can be changed in `.env`), because the files are stored in the database.
+- File size is limited to 10 MB per file, and each user to 1 GB in total (both can be changed in `.env`), because the files are stored in the database. The free NeonDB plan has about 1 GB for the whole database, shared by all users.
 - Word, PowerPoint and Excel files cannot be previewed in the browser, but they can be downloaded.
 - There is no "forgot password" reset or email verification yet.
 - The upload shows "Uploading..." without a percentage bar.
