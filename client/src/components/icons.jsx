@@ -44,3 +44,41 @@ export const CloseIcon = ({ className = 'h-6 w-6' }) => (
     <path d="M18 6L6 18M6 6l12 12" />
   </svg>
 );
+
+export const UploadIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+  </svg>
+);
+
+export const EyeIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+export const ShieldIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+  </svg>
+);
+
+export const MonitorIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <rect x="2" y="3" width="20" height="14" rx="2" />
+    <path d="M8 21h8M12 17v4" />
+  </svg>
+);
+
+export const DriveIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <path d="M22 12H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11zM6 16h.01M10 16h.01" />
+  </svg>
+);
+
+export const CheckIcon = ({ className = 'h-5 w-5' }) => (
+  <svg {...base} className={className}>
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+);

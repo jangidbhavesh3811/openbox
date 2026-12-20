@@ -4,6 +4,7 @@ import GuestRoute from './components/GuestRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import Home from './pages/Home.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import SharedWithMe from './pages/SharedWithMe.jsx';
 import Settings from './pages/Settings.jsx';
@@ -19,9 +20,11 @@ export default function App() {
         <Route path="/register" element={<Register />} />
       </Route>
 
+      {/* The home address: landing page for visitors, file browser for logged-in people */}
+      <Route path="/" element={<Home />} />
+
       {/* Only for logged-in people */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<Dashboard />} />
         <Route path="/folder/:folderId" element={<Dashboard />} />
         <Route path="/shared" element={<SharedWithMe />} />
         <Route path="/settings" element={<Settings />} />

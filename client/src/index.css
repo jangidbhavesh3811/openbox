@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Smooth scrolling for the menu links on the landing page (skipped for people who prefer less motion) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
